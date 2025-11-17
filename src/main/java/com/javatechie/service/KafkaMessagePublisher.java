@@ -16,7 +16,7 @@ public class KafkaMessagePublisher {
     @Autowired
     private KafkaTemplate<String,String> template1;
     public void sendMessageToTopic(String message){
-        CompletableFuture<SendResult<String, String>> future = template1.send("jawatechie-demo-text-obj-send", message);
+        CompletableFuture<SendResult<String, String>> future = template1.send("javastudent-topic",3,null,null, message);
         future.whenComplete((result,ex)->{
             if(ex==null) {
                 System.out.println("Sent message=[" + message +
@@ -27,6 +27,18 @@ public class KafkaMessagePublisher {
                         message+"] due to : "+ex.getMessage());
             }
         });
+    }
+
+    public void sendMessageToTopicOnParticularPartition(String message){
+        template1.send("javastudent-topic",0,null, "Test0");
+        template1.send("javastudent-topic",1,null, "Test1");
+        template1.send("javastudent-topic",2,null, "Test2");
+        template1.send("javastudent-topic",3,null, "This");
+        template1.send("javastudent-topic",3,null, "is");
+        template1.send("javastudent-topic",3,null, "to");
+        template1.send("javastudent-topic",3,null, "check");
+        template1.send("javastudent-topic",3,null, "Message coming on partition 3 alone while checking for consumer's read");
+        template1.send("javastudent-topic",4,null, "Test4");
     }
 
     public void sendEventsToTopic(Customer customer){

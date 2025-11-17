@@ -16,8 +16,8 @@ public class EventController {
         @GetMapping("/publish/{message}")
         public ResponseEntity<?> publishMessage(@PathVariable String message){
             try{
-                for(int i=0; i<=10000;i++){
-                    publisher.sendMessageToTopic(message+" : "+i);
+                for(int i=0; i<=100;i++){
+                    publisher.sendMessageToTopicOnParticularPartition(message+" : "+i);
                 }
 
                 return ResponseEntity.ok("Message published successfully");
