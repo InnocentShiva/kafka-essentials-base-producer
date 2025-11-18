@@ -1,3 +1,4 @@
+/*
 package com.javatechie.config;
 
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -75,3 +76,4 @@ public class KafkaProducerConfig {
 //    }
 
 }
+*/
