@@ -1,7 +1,9 @@
 package com.javatechie.service;
 
 import com.javatechie.dto.Customer;
+import com.javatechie.dto.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,12 @@ import java.util.concurrent.CompletableFuture;
 public class KafkaMessagePublisher {
     @Autowired
     private KafkaTemplate<String,Customer> template;
+
+    @Autowired
+    private KafkaTemplate<String, User> template2;
+
+    @Value("javatechie-usertopic")
+    private String topic;
 
     @Autowired
     private KafkaTemplate<String,String> template1;
@@ -60,6 +68,22 @@ public class KafkaMessagePublisher {
         }
     }
 
+    public void sendEvents(User user){
+        try{
+            CompletableFuture<SendResult<String, User>> future = template2.send(topic,user);
+            future.whenComplete((result,ex)->{
+                if(ex==null) {
+                    System.out.println("Sent message=["+user.toString()+
+                            "] with offset=["+result.getRecordMetadata().offset()+"] with partition=["+result.getRecordMetadata().partition()+"]");
+                }else{
+                    System.out.println("Unable to send message=["+user.toString()+"] due to : " + ex.getMessage());
+                }
+            });
+
+        }catch (Exception e){
+            System.out.println("Error while sending message"+e.getMessage());
+        }
+    }
 
 
 

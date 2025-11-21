@@ -1,5 +1,6 @@
 package com.javatechie.config;
 
+import com.javatechie.dto.User;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 
@@ -29,9 +30,13 @@ public class KafkaProducerConfig {
     }
 
     @Bean
+    public NewTopic createTopic3() { return  new NewTopic("javatechie-usertopic", 3, (short) 1);}
+
+    @Bean
     public Map<String, Object> producerConfig() {
         Map<String, Object> props = new HashMap<>();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, true);
 //        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
 //        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         return props;
@@ -64,6 +69,22 @@ public class KafkaProducerConfig {
     public KafkaTemplate<String, Customer> customerKafkaTemplate() {
         return new KafkaTemplate<>(customerProducerFactory());
     }
+
+    // --- 3: User PRODUCER CONFIG
+    @Bean
+    public ProducerFactory<String, User> userProducerFactory() {
+        Map<String, Object> config = new HashMap<>(producerConfig());
+        config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+
+        return new DefaultKafkaProducerFactory<>(config);
+    }
+
+    @Bean
+    public KafkaTemplate<String, User> userKafkaTemplate() {
+        return new KafkaTemplate<>(userProducerFactory());
+    }
+
 //    @Bean
 //    public ProducerFactory<String, Customer> producerFactory() {
 //        return new DefaultKafkaProducerFactory<>(producerConfig());
